@@ -1,8 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const entregasModel = require('./entregasModel');
 
-// Base de dados em memória para Entregas
+// [FLUXO] Base de dados em memória para Entregas
 let entregas = [
   { id: 1, veiculoId: 2, enderecoDestino: "Rua Belterra, 281", status: "em_andamento" },
   { id: 2, veiculoId: 1, enderecoDestino: "Rua Alexandria, 86", status: "pendente" }
@@ -10,7 +9,7 @@ let entregas = [
 
 let proximoId = 3;
 
-// Retorna todas as entregas com suporte a query params (status ou veiculoId)
+// [FLUXO] Retorna todas as entregas com suporte a query params (status ou veiculoId)
 router.get('/', (req, res) => {
   let resultado = entregas;
   
@@ -24,7 +23,7 @@ router.get('/', (req, res) => {
   res.json(resultado);
 });
 
-// Busca entrega por ID
+// [FLUXO] Busca entrega por ID
 router.get('/:id', (req, res) => {
   const entrega = entregas.find(e => e.id === parseInt(req.params.id));
   
@@ -34,7 +33,7 @@ router.get('/:id', (req, res) => {
   res.json(entrega);
 });
 
-// Cria uma nova entrega
+// [FLUXO] Cria uma nova entrega
 router.post('/', (req, res) => {
   const novaEntrega = {
     id: proximoId++,
@@ -47,7 +46,7 @@ router.post('/', (req, res) => {
   res.status(201).json(novaEntrega);
 });
 
-// Atualiza entrega
+// [FLUXO] Atualiza entrega
 router.put('/:id', (req, res) => {
   const index = entregas.findIndex(e => e.id === parseInt(req.params.id));
   
@@ -64,7 +63,7 @@ router.put('/:id', (req, res) => {
   res.json(entregas[index]);
 });
 
-// Remove entrega
+// [FLUXO] Remove entrega
 router.delete('/:id', (req, res) => {
   const index = entregas.findIndex(e => e.id === parseInt(req.params.id));
   
@@ -76,5 +75,5 @@ router.delete('/:id', (req, res) => {
   res.status(204).send(); // Retorna sucesso sem conteúdo
 });
 
-// Exporta o roteador montado no final do arquivo
+// [FLUXO] Exporta o roteador montado no final do arquivo
 module.exports = router;
