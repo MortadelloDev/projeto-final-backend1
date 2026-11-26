@@ -3,14 +3,14 @@ const router = express.Router();
 const VeiculosModel = require('./veiculosModel');
 
 
-// GET /veiculos - Lista veículos (suporta Query Params ex: ?status=disponivel)
+// [FLUXO] GET /veiculos - Lista veículos (suporta Query Params ex: ?status=disponivel)
 router.get('/', (req, res) => {
   const { status } = req.query;
   const resultados = VeiculosModel.listar(status);
   res.status(200).json(resultados);
 });
 
-// GET /veiculos/:id - Busca veículo por ID
+// [FLUXO] GET /veiculos/:id - Busca veículo por ID
 router.get('/:id', (req, res) => {
   const veiculo = VeiculosModel.buscarPorId(req.params.id);
   if (!veiculo) {
@@ -19,11 +19,11 @@ router.get('/:id', (req, res) => {
   res.status(200).json(veiculo);
 });
 
-// POST /veiculos - Cria novo veículo (Validação de payload)
+// [FLUXO] POST /veiculos - Cria novo veículo (Validação de payload)
 router.post('/', (req, res) => {
   const { placa, modelo } = req.body;
 
-  // Validação: placa e modelo são obrigatórios
+  // [ERRO] Validação: placa e modelo são obrigatórios
   if (!placa || !modelo) {
     return res.status(400).json({ erro: "Campos 'placa' e 'modelo' são obrigatórios" });
   }
@@ -32,7 +32,7 @@ router.post('/', (req, res) => {
   res.status(201).json(novoVeiculo);
 });
 
-// PUT /veiculos/:id - Atualiza um veículo
+// [FLUXO] PUT /veiculos/:id - Atualiza um veículo
 router.put('/:id', (req, res) => {
   const veiculoAtualizado = VeiculosModel.atualizar(req.params.id, req.body);
   if (!veiculoAtualizado) {
@@ -41,7 +41,7 @@ router.put('/:id', (req, res) => {
   res.status(200).json(veiculoAtualizado);
 });
 
-// DELETE /veiculos/:id - Remove um veículo
+// [FLUXO] DELETE /veiculos/:id - Remove um veículo
 router.delete('/:id', (req, res) => {
   const deletado = VeiculosModel.deletar(req.params.id);
   if (!deletado) {

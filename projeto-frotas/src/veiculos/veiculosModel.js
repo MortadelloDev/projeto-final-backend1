@@ -1,4 +1,4 @@
-// Base de dados em memória para Veículos
+// [FLUXO] Base de dados em memória para Veículos
 let veiculos = [
   { id: 1, placa: "BET-6700", modelo: "Volvo FH 540", status: "disponivel" },
   { id: 2, placa: "SON-3456", modelo: "Scania R450", status: "em_rota" }
@@ -14,10 +14,10 @@ module.exports = {
     return veiculos;
   },
 
-  // Busca veículo por ID
+  // [TRANSF] Busca veículo por ID
   buscarPorId: (id) => veiculos.find(v => v.id === parseInt(id)),
 
-  // Cria um novo veículo
+  // [TRANSF] Cria um novo veículo
   criar: (dados) => {
     const novoVeiculo = {
       id: proximoId++,
@@ -29,7 +29,7 @@ module.exports = {
     return novoVeiculo;
   },
 
-  // Atualiza veículo existente
+  // [TRANSF] Atualiza veículo existente
   atualizar: (id, dados) => {
     const index = veiculos.findIndex(v => v.id === parseInt(id));
     if (index === -1) return null;
@@ -42,7 +42,7 @@ module.exports = {
     return veiculos[index];
   },
 
-  // Remove veículo
+  // [TRANSF] Remove veículo
   deletar: (id) => {
     const index = veiculos.findIndex(v => v.id === parseInt(id));
     if (index === -1) return false;
