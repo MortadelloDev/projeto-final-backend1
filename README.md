@@ -171,3 +171,32 @@ Retorna a lista de entregas. Suporta filtros por status e por veículo associado
 - **Método & Endpoint:** `DELETE /entregas/:id`
 - **Resposta Sucesso (200 OK):** `{"mensagem": "Entrega removida com sucesso"}`
 - **Resposta Erro (404 Not Found):** Entrega não encontrada.
+
+---------------------------------------------------------------
+Change-Log
+
+30/10/2026:
+- Criado estrutura de pasta do projeto
+- Criado arquivo e terminado `veiculosController.js`
+- Criado arquivo `entregasModel.js` (WIP)
+- Criado arquivo de teste `testes_entregas.sh` (WIP)
+
+05/11/2026:
+- Terminado `entregasModel.js`
+- Correção de bugs em `entregasControllers.sh`
+
+06/11/2026:
+- Terminado codificação em `veiculoController.js`
+- Terminado `entregasModel.js`
+- Criado `veiculosModel.js`
+- Feito uma parte do `server.js`
+
+12/11/2026:
+- Feitas pequenas alterações em `veiculosModel.js`
+- Terminado codificação em `server.js`
+
+19/11/2026:
+- Feito arquivos de testes
+- Apagado arquivo de teste antigo
+- Correção de bugs em `testes_entregas.sh`
+- Trocada as portas de todos os arquivos (3000 -> 3030)
