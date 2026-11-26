@@ -33,7 +33,7 @@ Siga os passos abaixo no seu terminal Linux para instalar as dependências e rod
    ```bash
    npm start
    ```
-   *(O servidor rodará por padrão na porta `3000`)*.
+   *(O servidor rodará por padrão na porta `3030`)*.
 
 ### Gerenciamento de Processos no Debian Linux
 
@@ -54,8 +54,10 @@ Siga os passos abaixo no seu terminal Linux para instalar as dependências e rod
 Com a API em execução em segundo plano ou em outro terminal, rode o script de testes automatizados:
 
 ```bash
-chmod +x testes.sh
-./testes.sh
+chmod +x teste_entregas.sh
+chmod +x teste_veiculos.sh
+./teste_entregas.sh
+./teste_veiculos.sh
 ```
 
 > **Nota:** Todos os resultados detalhados das requisições `curl`, formatados via `jq` e com os devidos status HTTP, serão armazenados automaticamente no arquivo `resultado_execucao.log`.
