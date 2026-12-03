@@ -1,0 +1,28 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 168
+ETag: W/"a8-ROMcnaAUtDQbxvaKnaU7cZ2yLRM"
+Date: Thu, 03 Dec 2026 16:47:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":1,"veiculoId":2,"enderecoDestino":"Rua Belterra, 281","status":"em_andamento"},{"id":2,"veiculoId":1,"enderecoDestino":"Rua Alexandria, 86","status":"pendente"}]HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 34
+ETag: W/"22-zdGfL3dNKvnEIfCtw00sKrVP+bA"
+Date: Thu, 03 Dec 2026 16:47:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"erro":"Entrega não encontrada"}HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 55
+ETag: W/"37-1AFn/60clnZImo64m9F+u7j6flQ"
+Date: Thu, 03 Dec 2026 16:47:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"erro":"Campos 'placa' e 'modelo' são obrigatórios"}

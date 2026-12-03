@@ -1,4 +1,4 @@
-// Base de dados em memória para Entregas
+// [FLUXO] Base de dados em memória para Entregas
 let entregas = [
   { id: 1, veiculoId: 2, enderecoDestino: "Rua Belterra, 281", status: "em_andamento" },
   { id: 2, veiculoId: 1, enderecoDestino: "Rua Alexandria, 86", status: "pendente" }
@@ -6,10 +6,11 @@ let entregas = [
 
 let proximoId = 3;
 
-// Retorna todas as entregas com suporte a query params (status ou veiculoId)
 
+// Retorna todas as entregas com suporte a query params (status ou veiculoI
 module.exports = {
-  listar: (filtros) => {
+  // [TRANSF] Retorna todas as entregas com suporte a query params
+  listar: (filtros = {}) => {
     let resultado = entregas;
     if (filtros.status) {
       resultado = resultado.filter(e => e.status.toLowerCase() === filtros.status.toLowerCase());
@@ -20,11 +21,10 @@ module.exports = {
     return resultado;
   },
 
-  
-  // Busca entrega por ID
+  // [TRANSF] Busca entrega por ID
   buscarPorId: (id) => entregas.find(e => e.id === parseInt(id)),
 
-  // Criar uma nova entrega
+  // [TRANSF] Cria uma nova entrega
   criar: (dados) => {
     const novaEntrega = {
       id: proximoId++,
@@ -36,7 +36,7 @@ module.exports = {
     return novaEntrega;
   },
 
-  // Atualizar entregas
+  // [TRANSF] Atualiza entrega existente
   atualizar: (id, dados) => {
     const index = entregas.findIndex(e => e.id === parseInt(id));
     if (index === -1) return null;
@@ -49,7 +49,7 @@ module.exports = {
     return entregas[index];
   },
 
- // Deletar entregas (caso necessário)
+  // [TRANSF] Deleta entrega
   deletar: (id) => {
     const index = entregas.findIndex(e => e.id === parseInt(id));
     if (index === -1) return false;
