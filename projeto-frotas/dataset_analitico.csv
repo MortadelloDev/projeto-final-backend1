@@ -1,4 +1,4 @@
-"ID","VEICULOID","ENDERECODESTINO","STATUS"
-1,2,"Rua Belterra, 281","em_andamento"
-2,1,"Rua Alexandria, 86","pendente"
-3,2,"Av. Brasil, 500","pendente"
+"ID","VEICULOID","ENDERECODESTINO","STATUS","TIPO"
+1,2,"Terminal Santo André","em_andamento","linha_regular"
+2,1,"Rodoviária Tietê","pendente","rodoviario"
+3,3,"Polo Petroquímico Mauá","concluida","fretamento"

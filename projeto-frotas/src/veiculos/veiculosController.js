@@ -2,10 +2,9 @@ const express = require('express');
 const router = express.Router();
 const VeiculosModel = require('./veiculosModel');
 
-// [FLUXO] GET /veiculos - Lista veículos
+// [FLUXO] GET /veiculos - Lista veículos (suporta ?status= e ?tipo=)
 router.get('/', (req, res) => {
-  const { status } = req.query;
-  const resultados = VeiculosModel.listar(status);
+  const resultados = VeiculosModel.listar(req.query);
   res.status(200).json(resultados);
 });
 

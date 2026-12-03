@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const EntregasModel = require('./entregasModel');
 
-// [FLUXO] GET /entregas - Retorna todas as entregas
+// [FLUXO] GET /entregas - Lista entregas (suporta ?status=, ?veiculoId= e ?tipo=)
 router.get('/', (req, res) => {
   const resultado = EntregasModel.listar(req.query);
   res.status(200).json(resultado);
