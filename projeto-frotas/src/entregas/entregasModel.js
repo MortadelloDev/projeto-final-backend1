@@ -6,11 +6,9 @@ let entregas = [
 
 let proximoId = 3;
 
-// [TRANSF] Retorna todas as entregas com suporte a query params (status ou veiculoId)
-module.exports = router;
-
 module.exports = {
-  listar: (filtros) => {
+  // [TRANSF] Retorna todas as entregas com suporte a query params
+  listar: (filtros = {}) => {
     let resultado = entregas;
     if (filtros.status) {
       resultado = resultado.filter(e => e.status.toLowerCase() === filtros.status.toLowerCase());
@@ -21,11 +19,10 @@ module.exports = {
     return resultado;
   },
 
-  
   // [TRANSF] Busca entrega por ID
   buscarPorId: (id) => entregas.find(e => e.id === parseInt(id)),
 
-  // [TRANSF] Criar uma nova entrega
+  // [TRANSF] Cria uma nova entrega
   criar: (dados) => {
     const novaEntrega = {
       id: proximoId++,
@@ -37,7 +34,7 @@ module.exports = {
     return novaEntrega;
   },
 
-  // [TRANSF] Atualizar entregas
+  // [TRANSF] Atualiza entrega existente
   atualizar: (id, dados) => {
     const index = entregas.findIndex(e => e.id === parseInt(id));
     if (index === -1) return null;
@@ -50,7 +47,7 @@ module.exports = {
     return entregas[index];
   },
 
- // [TRANSF] Deletar entregas (caso necessário)
+  // [TRANSF] Deleta entrega
   deletar: (id) => {
     const index = entregas.findIndex(e => e.id === parseInt(id));
     if (index === -1) return false;

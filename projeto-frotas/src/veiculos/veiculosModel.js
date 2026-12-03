@@ -5,8 +5,9 @@ let veiculos = [
 ];
 
 let proximoId = 3;
+
 module.exports = {
-  // Retorna todos os veículos ou filtra por status
+  // [TRANSF] Retorna todos os veículos ou filtra por status
   listar: (status) => {
     if (status) {
       return veiculos.filter(v => v.status.toLowerCase() === status.toLowerCase());
@@ -37,7 +38,7 @@ module.exports = {
     veiculos[index] = {
       ...veiculos[index],
       ...dados,
-      id: parseInt(id) // Mantém o ID original
+      id: parseInt(id)
     };
     return veiculos[index];
   },
