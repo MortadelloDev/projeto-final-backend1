@@ -172,7 +172,10 @@ Retorna a lista de entregas. Suporta filtros por status e por veículo associado
 - **Resposta Sucesso (200 OK):** `{"mensagem": "Entrega removida com sucesso"}`
 - **Resposta Erro (404 Not Found):** Entrega não encontrada.
 
----------------------------------------------------------------
+#### 6. Criar gráficos
+Para criar gráficos de analise use esses comando na primeira pasta:
+./grafico_banco.sh ./resultado_execucao.log
+--------------------------------------------------------------
 Change-Log
 
 30/10/2026:
@@ -200,3 +203,11 @@ Change-Log
 - Apagado arquivo de teste antigo
 - Correção de bugs em `testes_entregas.sh`
 - Trocada as portas de todos os arquivos (3000 -> 3030)
+
+26/11/2026:
+- Mudado códigos para se adequar ao método ETL/ELT
+
+03/12/2026:
+- Criado arquivo para criação de gráficos
+- Corrigido bugs em entregasModel.js (não conseguindo puxar API e função dos gráfico)
+- Melhorado todos os arquivos que tem método ETl
