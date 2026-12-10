@@ -72,6 +72,49 @@ executar_requisicao() {
   fi
 }
 
+# Função para reiniciar o servidor Node local
+reiniciar_servidor() {
+  echo -e "\n${AMARELO_B}--- REINICIANDO SERVIDOR NODE.JS ---${RESET}"
+
+  if [[ "$HOST" != "localhost" && "$HOST" != "127.0.0.1" ]]; then
+    echo -e "${VERMELHO_B}[AVISO] O host atual está apontando para um IP remoto (${HOST}).${RESET}"
+    echo -e "${CINZA}O reinício só afeta o processo local desta máquina.${RESET}"
+  fi
+
+  # Localiza caminho do server.js
+  SERVER_PATH=""
+  if [ -f "src/server.js" ]; then
+    SERVER_PATH="src/server.js"
+  elif [ -f "server.js" ]; then
+    SERVER_PATH="server.js"
+  else
+    echo -e "${VERMELHO_B}[ERRO] Arquivo server.js não encontrado na pasta atual ou em src/.${RESET}"
+    return
+  fi
+
+  # Encerra processos antigos do server.js
+  PIDS=$(pgrep -f "node.*server.js")
+  if [ -n "$PIDS" ]; then
+    echo -e "${CINZA}Encerrando processo(s) ativo(s) (PID: ${PIDS})...${RESET}"
+    kill -9 $PIDS 2>/dev/null
+    sleep 1
+  fi
+
+  # Inicia novo processo em background redirecionando saída para servidor.log
+  echo -e "${CINZA}Iniciando ${SERVER_PATH} na porta ${PORTA}...${RESET}"
+  nohup node "$SERVER_PATH" > servidor.log 2>&1 &
+  NOVO_PID=$!
+  sleep 1
+
+  if kill -0 "$NOVO_PID" 2>/dev/null; then
+    echo -e "${VERDE_B}[SUCESSO] Servidor reiniciado! Novo PID: ${NOVO_PID}${RESET}"
+    echo -e "${CINZA}Logs em tempo real gravados em: servidor.log${RESET}"
+  else
+    echo -e "${VERMELHO_B}[ERRO] Falha ao iniciar o servidor. Verifique o arquivo servidor.log:${RESET}"
+    cat servidor.log
+  fi
+}
+
 pausar() {
   echo -e "\n${CINZA}Pressione [ENTER] para voltar ao menu...${RESET}"
   read -r
@@ -90,21 +133,22 @@ cabecalho() {
 while true; do
   cabecalho
   echo -e "\n  ${AZUL_B}▶ MÓDULO DE VEÍCULOS (FROTA)${RESET}"
-  echo -e "  ${VERDE_B}[1]${RESET} ${BRANCO_B}GET${RESET}    — Listar todos os veículos (ou filtrar por tipo/status)"
-  echo -e "  ${VERDE_B}[2]${RESET} ${BRANCO_B}GET${RESET}    — Buscar veículo específico por ID"
-  echo -e "  ${AMARELO_B}[3]${RESET} ${BRANCO_B}POST${RESET}   — Cadastrar novo veículo na frota"
-  echo -e "  ${ROXO_B}[4]${RESET} ${BRANCO_B}PUT${RESET}    — Atualizar veículo existente (status, tipo, placa, modelo)"
-  echo -e "  ${VERMELHO_B}[5]${RESET} ${BRANCO_B}DELETE${RESET} — Remover veículo da frota"
+  echo -e "  ${VERDE_B}[1]${RESET}  ${BRANCO_B}GET${RESET}    — Listar todos os veículos (ou filtrar por tipo/status)"
+  echo -e "  ${VERDE_B}[2]${RESET}  ${BRANCO_B}GET${RESET}    — Buscar veículo específico por ID"
+  echo -e "  ${AMARELO_B}[3]${RESET}  ${BRANCO_B}POST${RESET}   — Cadastrar novo veículo na frota"
+  echo -e "  ${ROXO_B}[4]${RESET}  ${BRANCO_B}PUT${RESET}    — Atualizar veículo existente (status, tipo, placa, modelo)"
+  echo -e "  ${VERMELHO_B}[5]${RESET}  ${BRANCO_B}DELETE${RESET} — Remover veículo da frota"
 
   echo -e "\n  ${AZUL_B}▶ MÓDULO DE OPERAÇÕES / ENTREGAS${RESET}"
-  echo -e "  ${VERDE_B}[6]${RESET} ${BRANCO_B}GET${RESET}    — Listar todas as operações (ou filtrar por tipo/status)"
-  echo -e "  ${AMARELO_B}[7]${RESET} ${BRANCO_B}POST${RESET}   — Registrar nova operação / viagem"
-  echo -e "  ${ROXO_B}[8]${RESET} ${BRANCO_B}PUT${RESET}    — Atualizar operação existente"
-  echo -e "  ${VERMELHO_B}[9]${RESET} ${BRANCO_B}DELETE${RESET} — Excluir operação"
+  echo -e "  ${VERDE_B}[6]${RESET}  ${BRANCO_B}GET${RESET}    — Listar todas as operações (ou filtrar por tipo/status)"
+  echo -e "  ${AMARELO_B}[7]${RESET}  ${BRANCO_B}POST${RESET}   — Registrar nova operação / viagem"
+  echo -e "  ${ROXO_B}[8]${RESET}  ${BRANCO_B}PUT${RESET}    — Atualizar operação existente"
+  echo -e "  ${VERMELHO_B}[9]${RESET}  ${BRANCO_B}DELETE${RESET} — Excluir operação"
 
   echo -e "\n  ${AZUL_B}▶ ANALÍTICO & CONFIGURAÇÃO${RESET}"
   echo -e "  ${CIANO_B}[10]${RESET} Atualizar CSV e abrir Dashboard Gráfico"
   echo -e "  ${CIANO_B}[11]${RESET} Alterar IP do Servidor (Atual: ${HOST})"
+  echo -e "  ${AMARELO_B}[12]${RESET} Reiniciar Servidor Node.js (Resetar base em memória)"
   echo -e "  ${CINZA}[0]  Sair${RESET}"
 
   echo -e "\n${CIANO_B}══════════════════════════════════════════════════════════════════════════════${RESET}"
@@ -265,6 +309,11 @@ while true; do
         HOST="$NOVO_HOST"
         BASE_URL="http://${HOST}:${PORTA}"
       fi
+      ;;
+
+    12)
+      reiniciar_servidor
+      pausar
       ;;
 
     0)

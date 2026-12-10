@@ -1,9 +1,13 @@
 const express = require('express');
+const path = require('path');
 const app = express();
 const PORT = 3030;
 
 // [TRANSF] Middleware para interpretar JSON no corpo das requisições
 app.use(express.json());
+
+// [FLUXO] Serve a interface web estática na raiz (http://localhost:3030)
+app.use(express.static(path.join(__dirname, '../public')));
 
 // [FLUXO] Importação das Rotas e Models
 const veiculosRoutes = require('./veiculos/veiculosController');
@@ -41,8 +45,9 @@ app.get('/api/v1/dashboard', (req, res) => {
   }
 });
 
-// [FLUXO] Servidor escutando na porta configurada
-app.listen(PORT, () => {
-  console.log(`[Debian Linux] Servidor rodando na porta ${PORT}`);
+// [FLUXO] Servidor escutando na porta configurada (aceita localhost e rede local)
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`[Debian Linux] Servidor Suzantour rodando na porta ${PORT}`);
+  console.log(`Painel Web: http://localhost:${PORT}`);
   console.log(`Processo PID: ${process.pid}`);
 });

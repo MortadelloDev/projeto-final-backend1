@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suzantour — Painel de Gestão de Frotas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; }
+    .card { background-color: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; }
+  </style>
+</head>
+<body class="min-h-screen p-6">
+
+  <!-- Cabeçalho -->
+  <header class="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-700 pb-5">
+    <div>
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 bg-cyan-500/20 text-cyan-400 text-xs font-bold uppercase tracking-wider rounded-full border border-cyan-500/30">API REST v1</span>
+        <span id="statusConexao" class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full">Conectando...</span>
+      </div>
+      <h1 class="text-3xl font-extrabold text-white mt-2 tracking-tight">SUZANTOUR — Gestão Operacional de Frotas</h1>
+      <p class="text-slate-400 text-sm">Painel visual integrado em tempo real aos endpoints <code class="text-cyan-400">/veiculos</code> e <code class="text-cyan-400">/entregas</code></p>
+    </div>
+    <button onclick="carregarTudo()" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-lg shadow transition">
+      Atualizar Dados (GET)
+    </button>
+  </header>
+
+  <main class="max-w-7xl mx-auto space-y-8">
+
+    <!-- KPIs Superiores -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5">
+        <p class="text-slate-400 text-xs uppercase font-semibold">Total de Veículos</p>
+        <p id="kpiVeiculos" class="text-3xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-slate-400 text-xs uppercase font-semibold">Total de Operações</p>
+        <p id="kpiOperacoes" class="text-3xl font-bold text-cyan-400 mt-1">0</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-slate-400 text-xs uppercase font-semibold">Operações Concluídas</p>
+        <p id="kpiConcluidas" class="text-3xl font-bold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-slate-400 text-xs uppercase font-semibold">Em Andamento / Pendentes</p>
+        <p id="kpiAtivas" class="text-3xl font-bold text-amber-400 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Gráficos Analíticos (Bloco Tipo vs Bloco Status) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-6">
+        <h2 class="text-lg font-bold text-white mb-1">[1] Distribuição por Tipo de Operação</h2>
+        <p class="text-xs text-slate-400 mb-4">Fretamento, Linha Regular, Rodoviário, Turismo e Escolar</p>
+        <div class="h-64">
+          <canvas id="graficoTipo"></canvas>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-lg font-bold text-white mb-1">[2] Distribuição por Status da Operação</h2>
+        <p class="text-xs text-slate-400 mb-4">Concluída, Em Andamento e Pendente</p>
+        <div class="h-64">
+          <canvas id="graficoStatus"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Módulo de Operações / Entregas (POST, GET, PUT, DELETE) -->
+    <section class="card p-6">
+      <div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white">Operações e Viagens (<code class="text-cyan-400">/entregas</code>)</h2>
+          <p class="text-xs text-slate-400">Cadastre novas viagens (POST), altere o status (PUT) ou exclua registros (DELETE)</p>
+        </div>
+      </div>
+
+      <!-- Formulário POST Operação -->
+      <form id="formOperacao" class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-6 bg-slate-900/60 p-4 rounded-lg border border-slate-700">
+        <input type="number" id="opVeiculoId" placeholder="ID Veículo (ex: 1)" required class="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        <input type="text" id="opDestino" placeholder="Destino (ex: Terminal Santo André)" required class="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 md:col-span-2" />
+        <select id="opTipo" class="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+          <option value="fretamento">fretamento</option>
+          <option value="linha_regular">linha_regular</option>
+          <option value="rodoviario">rodoviario</option>
+          <option value="turismo">turismo</option>
+          <option value="escolar">escolar</option>
+        </select>
+        <div class="flex gap-2">
+          <select id="opStatus" class="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 w-full">
+            <option value="pendente">pendente</option>
+            <option value="em_andamento">em_andamento</option>
+            <option value="concluida">concluida</option>
+          </select>
+          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded transition whitespace-nowrap">
+            + POST
+          </button>
+        </div>
+      </form>
+
+      <!-- Tabela de Operações -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-400 uppercase text-xs">
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Veículo ID</th>
+              <th class="py-3 px-4">Destino</th>
+              <th class="py-3 px-4">Tipo</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Ações (PUT / DELETE)</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaOperacoes" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Módulo de Veículos (POST, GET, PUT, DELETE) -->
+    <section class="card p-6">
+      <div class="mb-6">
+        <h2 class="text-xl font-bold text-white">Frota de Veículos (<code class="text-cyan-400">/veiculos</code>)</h2>
+        <p class="text-xs text-slate-400">Gerenciamento dos ônibus e micro-ônibus da Suzantour</p>
+      </div>
+
+      <!-- Formulário POST Veículo -->
+      <form id="formVeiculo" class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-6 bg-slate-900/60 p-4 rounded-lg border border-slate-700">
+        <input type="text" id="vPlaca" placeholder="Placa (ex: SUZ-9090)" required class="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        <input type="text" id="vModelo" placeholder="Modelo (ex: Marcopolo G8)" required class="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 md:col-span-2" />
+        <select id="vTipo" class="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+          <option value="urbano">urbano</option>
+          <option value="rodoviario">rodoviario</option>
+          <option value="fretamento">fretamento</option>
+          <option value="turismo">turismo</option>
+          <option value="escolar">escolar</option>
+        </select>
+        <div class="flex gap-2">
+          <select id="vStatus" class="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 w-full">
+            <option value="disponivel">disponivel</option>
+            <option value="em_rota">em_rota</option>
+            <option value="manutencao">manutencao</option>
+          </select>
+          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded transition whitespace-nowrap">
+            + POST
+          </button>
+        </div>
+      </form>
+
+      <!-- Tabela de Veículos -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-400 uppercase text-xs">
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Placa</th>
+              <th class="py-3 px-4">Modelo</th>
+              <th class="py-3 px-4">Tipo</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Ações (PUT / DELETE)</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaVeiculos" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Log de Requisições HTTP -->
+    <section class="card p-4">
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-bold uppercase text-slate-400">Console de Auditoria HTTP (Última Requisição)</span>
+        <span id="logStatus" class="text-xs font-mono text-cyan-400">Aguardando ação...</span>
+      </div>
+      <pre id="logPayload" class="bg-slate-950 text-emerald-400 p-3 rounded text-xs font-mono overflow-x-auto max-h-40">{ "status": "Pronto" }</pre>
+    </section>
+
+  </main>
+
+  <script>
+    let chartTipoInstance = null;
+    let chartStatusInstance = null;
+
+    function registrarLog(metodo, url, status, dados) {
+      document.getElementById('logStatus').textContent = `${metodo} ${url} -> HTTP ${status}`;
+      document.getElementById('logPayload').textContent = JSON.stringify(dados, null, 2);
+    }
+
+    function badgeTipo(tipo) {
+      const cores = {
+        fretamento: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+        linha_regular: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
+        rodoviario: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+        turismo: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+        escolar: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
+        urbano: 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+      };
+      const cls = cores[tipo] || 'bg-slate-700 text-slate-300 border-slate-600';
+      return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}">${tipo}</span>`;
+    }
+
+    function badgeStatus(status) {
+      const cores = {
+        concluida: 'bg-emerald-500/20 text-emerald-400',
+        disponivel: 'bg-emerald-500/20 text-emerald-400',
+        em_andamento: 'bg-cyan-500/20 text-cyan-400',
+        em_rota: 'bg-cyan-500/20 text-cyan-400',
+        pendente: 'bg-amber-500/20 text-amber-400',
+        manutencao: 'bg-rose-500/20 text-rose-400'
+      };
+      const cls = cores[status] || 'bg-slate-700 text-slate-300';
+      return `<span class="px-2.5 py-0.5 rounded text-xs font-semibold ${cls}">${status}</span>`;
+    }
+
+    async function carregarTudo() {
+      try {
+        const [resV, resE] = await Promise.all([
+          fetch('/veiculos'),
+          fetch('/entregas')
+        ]);
+        const veiculos = await resV.json();
+        const entregas = await resE.json();
+
+        document.getElementById('statusConexao').textContent = `Conectado: ${window.location.host}`;
+        document.getElementById('statusConexao').className = 'px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full';
+
+        atualizarKPIs(veiculos, entregas);
+        renderizarTabelas(veiculos, entregas);
+        atualizarGraficos(entregas);
+      } catch (err) {
+        document.getElementById('statusConexao').textContent = `Desconectado (${window.location.host})`;
+        document.getElementById('statusConexao').className = 'px-3 py-1 bg-rose-500/20 text-rose-400 text-xs font-semibold rounded-full';
+      }
+    }
+
+    function atualizarKPIs(veiculos, entregas) {
+      document.getElementById('kpiVeiculos').textContent = veiculos.length;
+      document.getElementById('kpiOperacoes').textContent = entregas.length;
+      const concluidas = entregas.filter(e => e.status === 'concluida').length;
+      document.getElementById('kpiConcluidas').textContent = concluidas;
+      document.getElementById('kpiAtivas').textContent = entregas.length - concluidas;
+    }
+
+    function renderizarTabelas(veiculos, entregas) {
+      const tbodyE = document.getElementById('tabelaOperacoes');
+      tbodyE.innerHTML = entregas.map(e => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="py-3 px-4 font-mono text-slate-400">#${e.id}</td>
+          <td class="py-3 px-4 font-semibold text-white">Veículo ${e.veiculoId}</td>
+          <td class="py-3 px-4 text-slate-200">${e.enderecoDestino}</td>
+          <td class="py-3 px-4">${badgeTipo(e.tipo || 'fretamento')}</td>
+          <td class="py-3 px-4">${badgeStatus(e.status)}</td>
+          <td class="py-3 px-4 text-right space-x-2">
+            <button onclick="concluirOperacao(${e.id})" class="px-2.5 py-1 bg-purple-600/30 hover:bg-purple-600 text-purple-300 hover:text-white rounded text-xs font-semibold transition">PUT Concluir</button>
+            <button onclick="deletarOperacao(${e.id})" class="px-2.5 py-1 bg-rose-600/30 hover:bg-rose-600 text-rose-300 hover:text-white rounded text-xs font-semibold transition">DELETE</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const tbodyV = document.getElementById('tabelaVeiculos');
+      tbodyV.innerHTML = veiculos.map(v => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="py-3 px-4 font-mono text-slate-400">#${v.id}</td>
+          <td class="py-3 px-4 font-bold text-cyan-400">${v.placa}</td>
+          <td class="py-3 px-4 text-slate-200">${v.modelo}</td>
+          <td class="py-3 px-4">${badgeTipo(v.tipo || 'urbano')}</td>
+          <td class="py-3 px-4">${badgeStatus(v.status)}</td>
+          <td class="py-3 px-4 text-right space-x-2">
+            <button onclick="alternarStatusVeiculo(${v.id}, '${v.status}')" class="px-2.5 py-1 bg-purple-600/30 hover:bg-purple-600 text-purple-300 hover:text-white rounded text-xs font-semibold transition">PUT Status</button>
+            <button onclick="deletarVeiculo(${v.id})" class="px-2.5 py-1 bg-rose-600/30 hover:bg-rose-600 text-rose-300 hover:text-white rounded text-xs font-semibold transition">DELETE</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function atualizarGraficos(entregas) {
+      const contTipo = {};
+      const contStatus = {};
+
+      entregas.forEach(e => {
+        const t = e.tipo || 'fretamento';
+        const s = e.status || 'pendente';
+        contTipo[t] = (contTipo[t] || 0) + 1;
+        contStatus[s] = (contStatus[s] || 0) + 1;
+      });
+
+      const coresTipo = {
+        fretamento: '#10b981',
+        linha_regular: '#06b6d4',
+        rodoviario: '#f59e0b',
+        turismo: '#a855f7',
+        escolar: '#f43f5e'
+      };
+
+      const coresStatus = {
+        concluida: '#10b981',
+        em_andamento: '#06b6d4',
+        pendente: '#f59e0b',
+        cancelada: '#f43f5e'
+      };
+
+      if (chartTipoInstance) chartTipoInstance.destroy();
+      chartTipoInstance = new Chart(document.getElementById('graficoTipo'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(contTipo).map(k => k.toUpperCase()),
+          datasets: [{
+            label: 'Operações',
+            data: Object.values(contTipo),
+            backgroundColor: Object.keys(contTipo).map(k => coresTipo[k] || '#8b5cf6'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8' }, grid: { color: '#334155' } },
+            x: { ticks: { color: '#e2e8f0', font: { weight: 'bold' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      if (chartStatusInstance) chartStatusInstance.destroy();
+      chartStatusInstance = new Chart(document.getElementById('graficoStatus'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(contStatus).map(k => k.toUpperCase()),
+          datasets: [{
+            data: Object.values(contStatus),
+            backgroundColor: Object.keys(contStatus).map(k => coresStatus[k] || '#8b5cf6'),
+            borderColor: '#1e293b',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right', labels: { color: '#e2e8f0', font: { size: 12 } } }
+          }
+        }
+      });
+    }
+
+    // POST Operação
+    document.getElementById('formOperacao').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        veiculoId: parseInt(document.getElementById('opVeiculoId').value),
+        enderecoDestino: document.getElementById('opDestino').value,
+        tipo: document.getElementById('opTipo').value,
+        status: document.getElementById('opStatus').value
+      };
+      const res = await fetch('/entregas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      registrarLog('POST', '/entregas', res.status, data);
+      document.getElementById('opDestino').value = '';
+      carregarTudo();
+    });
+
+    // PUT Operação
+    async function concluirOperacao(id) {
+      const res = await fetch(`/entregas/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'concluida' })
+      });
+      const data = await res.json();
+      registrarLog('PUT', `/entregas/${id}`, res.status, data);
+      carregarTudo();
+    }
+
+    // DELETE Operação
+    async function deletarOperacao(id) {
+      const res = await fetch(`/entregas/${id}`, { method: 'DELETE' });
+      registrarLog('DELETE', `/entregas/${id}`, res.status, { mensagem: 'Operação removida' });
+      carregarTudo();
+    }
+
+    // POST Veículo
+    document.getElementById('formVeiculo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        placa: document.getElementById('vPlaca').value,
+        modelo: document.getElementById('vModelo').value,
+        tipo: document.getElementById('vTipo').value,
+        status: document.getElementById('vStatus').value
+      };
+      const res = await fetch('/veiculos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      registrarLog('POST', '/veiculos', res.status, data);
+      document.getElementById('vPlaca').value = '';
+      document.getElementById('vModelo').value = '';
+      carregarTudo();
+    });
+
+    // PUT Veículo
+    async function alternarStatusVeiculo(id, statusAtual) {
+      const proximo = statusAtual === 'disponivel' ? 'em_rota' : 'disponivel';
+      const res = await fetch(`/veiculos/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: proximo })
+      });
+      const data = await res.json();
+      registrarLog('PUT', `/veiculos/${id}`, res.status, data);
+      carregarTudo();
+    }
+
+    // DELETE Veículo
+    async function deletarVeiculo(id) {
+      const res = await fetch(`/veiculos/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      registrarLog('DELETE', `/veiculos/${id}`, res.status, data);
+      carregarTudo();
+    }
+
+    // Inicializa ao abrir a página
+    carregarTudo();
+  </script>
+</body>
+</html>
